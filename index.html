@@ -785,7 +785,11 @@ function reset(){
   if(mp&&mp.mode==='2v2'&&!mp.pve)genMap2();
   else if(mp&&mp.pve&&mp.cap===4)genMap4();
   else{LAND=false;if(SIDES||C!==12||R!==18){SIDES=null;setDims(12,18)}SP={x:5,y:0};EX={x:5,y:17};genMap();
-    if(!mp&&document.body.classList.contains('pc')){const t=terr;setDims(18,12);terr=Array.from({length:R},(_,y)=>Array.from({length:C},(_,x)=>t[x][y]));SP={x:0,y:5};EX={x:17,y:5};LAND=true;buildGrid()}}
+    if(!mp&&document.body.classList.contains('pc')){const t=terr;setDims(18,12);terr=Array.from({length:R},(_,y)=>Array.from({length:C},(_,x)=>t[x][y]));SP={x:0,y:1};EX={x:17,y:10};LAND=true;
+      // gate in the top-left corner, castle in the bottom-right: monsters cross the whole map diagonally
+      const clr=(cx,cy,r)=>{for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if(terr[y]&&terr[y][x]!=null)terr[y][x]=GRASS};
+      clr(SP.x,SP.y,2);clr(EX.x,EX.y,2);buildGrid();
+      if(bfs(null,'g')[SP.y][SP.x]===Infinity){for(const r of terr)for(let x=0;x<C;x++)if(r[x]===ROCK)r[x]=GRASS;buildGrid()}}}
   buildTerrain();
   towers=[];enemies=[];shots=[];queue=[];parts=[];texts=[];fx=[];selTower=null;tchoice=null;hover=null;spawnT=0;
   state={time:0,stats:[{k:0,g:0},{k:0,g:0}],gold2:START_GOLD+LEVEL_GOLD*(level-1),gold:START_GOLD+LEVEL_GOLD*(level-1),lives:20,wave:0,over:false,won:false,flash:0,nextT:FIRST_WAIT};
@@ -2416,7 +2420,7 @@ const sideN=sd=>mp&&mp.names?[sd,sd+2].filter(i=>mp.names[i]).length:1;
 function sideMul(sd){return (sideN(sd)>=2?1.1:1)*HERO_HP}
 const SIDE_MORE=1.6;
 const PVP_GOLD=99;
-const APP_VER='mctt-v151'; // build id (filled in at deploy time)
+const APP_VER='mctt-v152'; // build id (filled in at deploy time)
 // online protocol version: bump ONLY when the messages between players change, so small updates can still play together
 const NET_VER=4;
 // team play: each extra player adds 45% monster HP and 45% more monsters per wave
