@@ -267,6 +267,33 @@
   #homeBody h1{text-align:center;font-size:28px;margin-top:6px}
   #homeBody .sub{text-align:center;margin-bottom:18px}
   #homeBody .go{width:100%;font-size:18px;padding:14px}
+  /* computer layout: top bar across, map on the left, a side panel on the right (waves, towers, hero) */
+  #side{display:none}
+  body.pc #app{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);column-gap:16px;padding:0 16px 16px;box-sizing:border-box}
+  body.pc .hud{grid-column:1/-1;grid-row:1;width:auto;max-width:none;margin:0;padding:12px 0 10px}
+  body.pc .hud .st{height:48px}
+  body.pc #wave{cursor:default}body.pc #wave .dd{display:none}
+  body.pc .msgbar{position:absolute;left:16px;right:372px;top:72px;z-index:4;width:auto;max-width:none}
+  body.pc .stage{grid-column:1;grid-row:2;padding:4px 0 0}
+  body.pc #side{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 8px 24px #0006}
+  #side .sh{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:2px 2px -4px}
+  #side .sh.hc:has(+ #ctrl[style*="none"]){display:none}
+  body.pc .nextw{padding:0;width:auto;max-width:none;margin:0}
+  body.pc .next{display:flex!important;position:static;box-shadow:none;background:#0d130df0;border-color:var(--line);padding:8px}
+  body.pc #sendbar{padding:0;width:auto;max-width:none;margin:0;flex-wrap:wrap}
+  body.pc .dock{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0;width:auto;max-width:none;margin:0}
+  body.pc .tb{flex-direction:row;justify-content:flex-start;gap:8px;padding:6px 8px 6px 6px;text-align:left}
+  body.pc .tb img{width:48px;height:48px;flex:none}
+  body.pc .tb small{display:flex;flex-direction:column;font-size:13px;line-height:1.25}
+  body.pc .tb .tnm{font-size:14px}
+  body.pc .tb .kn{left:auto;right:7px;top:5px}
+  body.pc .dock .tip{position:static;grid-column:1/-1;width:auto;opacity:1;box-shadow:none;background:#0d130df0;border-color:var(--line);min-height:96px;box-sizing:border-box}
+  body.pc #side #ctrl{position:static;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:22px;padding:8px 0 4px;width:auto;max-width:none;margin:0}
+  body.pc #side #ctrl .sp,body.pc #joy{display:none!important}
+  body.pc #side .skc{flex-direction:row;gap:22px;align-items:center}
+  body.pc #side .skb{position:relative;left:auto;right:auto;bottom:auto;top:auto}
+  body.pc #side #skill{width:72px;height:72px}body.pc #side #skillE{width:60px;height:60px}body.pc #side #hupB{width:52px;height:52px}
+  body.pc #hshop{left:auto;right:372px;transform:none;bottom:24px}
 </style>
 </head>
 <body>
@@ -1854,10 +1881,11 @@ function showTip(k,ms){
   tip.classList.add('on');clearTimeout(tipT);
   if(ms)tipT=setTimeout(hideTip,ms);
 }
-function hideTip(){clearTimeout(tipT);$('tip').classList.remove('on')}
+function hideTip(){clearTimeout(tipT);$('tip').classList.remove('on');if(document.body.classList.contains('pc'))try{$('tip').innerHTML=tipHTML(selType)}catch(e){}}
 function pickType(k,fromTouch){
   if(typeof dimCtrl==='function'&&heroOn())dimCtrl(4000);
   selType=k;selTower=null;tchoice=null;
+  if(document.body.classList.contains('pc'))$('tip').innerHTML=tipHTML(k);
   if(fromTouch)showTip(k,2600);
   updateUI();
 }
@@ -2376,7 +2404,7 @@ const sideN=sd=>mp&&mp.names?[sd,sd+2].filter(i=>mp.names[i]).length:1;
 function sideMul(sd){return (sideN(sd)>=2?1.1:1)*HERO_HP}
 const SIDE_MORE=1.6;
 const PVP_GOLD=99;
-const APP_VER='mctt-v148'; // build id (filled in at deploy time)
+const APP_VER='mctt-v149'; // build id (filled in at deploy time)
 // online protocol version: bump ONLY when the messages between players change, so small updates can still play together
 const NET_VER=4;
 // team play: each extra player adds 45% monster HP and 45% more monsters per wave
@@ -2800,10 +2828,10 @@ function fit(){
   const aw=st.clientWidth-16,ah=st.clientHeight-6;
   let w=Math.max(100,Math.min(aw,ah*C/R));
   // a computer needs ~100px beside the map for the skill column; shrink the map only when the window has no room
-  if(kb&&(innerWidth-w)/2<104)w=Math.max(100,Math.min(w,innerWidth-2*104));
+  if(kb&&!document.body.classList.contains('pc')&&(innerWidth-w)/2<104)w=Math.max(100,Math.min(w,innerWidth-2*104));
   cv.style.width=w+'px';cv.style.height=w*R/C+'px';
 }
-addEventListener('resize',()=>{fit();placePop()});
+addEventListener('resize',()=>{try{pcLayout()}catch(e){}fit();placePop()});
 if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 function loop(ts){
   const dt=Math.min(.05,(ts-last)/1000||0);last=ts;now=ts/1000;frameN++;
@@ -2987,6 +3015,25 @@ addEventListener('keyup',e=>{const k=KMAP[(e.key||'').toLowerCase()];if(k)KEYS[k
 addEventListener('blur',()=>{for(const k in KEYS)KEYS[k]=false});
 const TOUCH=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return 'ontouchstart' in window}})();
 document.querySelector('.wrap').appendChild($('ctrl')); // on the map for touch, beside it on a computer
+// computer with a big window: move the wave strip, tower list and hero buttons into a side panel on the right
+const SIDE=document.createElement('aside');SIDE.id='side';const PCH=[];
+function pcLayout(){
+  const on=!TOUCH&&innerWidth>=900&&innerHeight>=520;
+  if(on===document.body.classList.contains('pc'))return;
+  const els=[document.querySelector('.nextw'),$('sendbar'),$('dock'),$('ctrl')];
+  if(!PCH.length)els.forEach(e=>PCH.push([e,e.parentNode,e.nextSibling]));
+  document.body.classList.toggle('pc',on);
+  if(on){
+    const hd=t=>{const d=document.createElement('div');d.className='sh';d.textContent=t;return d};
+    SIDE.innerHTML='';SIDE.append(hd('Đợt quái'),els[0],els[1],hd('Xây tháp'),els[2]);const hh=hd('Nhân vật');hh.classList.add('hc');SIDE.append(hh,els[3]);
+    $('app').insertBefore(SIDE,document.querySelector('.stage').nextSibling);
+    try{$('tip').innerHTML=tipHTML(selType)}catch(e){}
+  }else{
+    for(let i=PCH.length-1;i>=0;i--){const [e,p,n]=PCH[i];p.insertBefore(e,n)}
+    SIDE.remove();
+  }
+}
+pcLayout();addEventListener('resize',pcLayout);
 // picking a tower fades the hero buttons for a moment so the cells under them can be built on
 let dimT=0;function dimCtrl(ms){$('ctrl').classList.add('dim');clearTimeout(dimT);dimT=setTimeout(()=>$('ctrl').classList.remove('dim'),ms)}
 document.body.classList.toggle('kb',!TOUCH);
