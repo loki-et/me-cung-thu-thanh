@@ -290,7 +290,7 @@
   body.pc .tb .kn{left:auto;right:7px;top:5px}
   body.pc .dock .tip{position:static;grid-column:1/-1;width:auto;opacity:1;box-shadow:none;background:#0d130df0;border-color:var(--line);min-height:96px;box-sizing:border-box}
   body.pc #side #ctrl{position:static;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:22px;padding:8px 0 4px;width:auto;max-width:none;margin:0}
-  body.pc #side #ctrl .sp,body.pc:not(.pl) #joy{display:none!important}
+  body.pc #side #ctrl .sp,body.pc #joy{display:none!important}
   body.pc #side .skc{flex-direction:row;gap:22px;align-items:center}
   body.pc #side .skb{position:relative;left:auto;right:auto;bottom:auto;top:auto}
   body.pc #side #skill{width:72px;height:72px}body.pc #side #skillE{width:60px;height:60px}body.pc #side #hupB{width:52px;height:52px}
@@ -298,39 +298,9 @@
   body.pc #app.wide .hud,body.pc #app.wide .dock,body.pc #app.wide #sendbar,body.pc #app.wide .nextw,body.pc #app.wide #ctrl{max-width:none;width:auto;margin:0}
   body.pc #app.wide .msgbar{max-width:none;width:auto;margin:0}
   body.pc #hshop{left:auto;right:372px;transform:none;bottom:24px}
-  /* phone held sideways: hero buttons on the left, towers on the right, map in the middle */
-  body.pl #app{grid-template-columns:auto minmax(0,1fr) 188px;column-gap:8px;padding:0 max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));height:100dvh}
-  body.pl .hud{padding:4px 0 4px;gap:6px}
-  body.pl .hud .st{height:32px;font-size:15px}
-  body.pl .hud button{height:32px;width:38px}
-  body.pl .stage{grid-column:2;padding:0}
-  body.pl #side{grid-column:3;padding:6px;gap:6px;border-radius:12px}
-  body.pl #side .sh{display:none}
-  body.pl #lside{grid-column:1;grid-row:2;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;width:100px;min-height:0}
-  body.pl #lside #ctrl{position:static;flex-direction:column-reverse;align-items:center;gap:10px;padding:0 0 4px;width:auto;max-width:none;margin:0;pointer-events:auto}
-  body.pl #lside #ctrl .sp{display:none}
-  body.pl #lside .skc{flex-direction:row;gap:8px;align-items:center}
-  body.pl #lside .skb{position:relative}
-  body.pl #lside #joy{width:92px;height:92px}
-  body.pl #lside #skill{width:60px;height:60px}body.pl #lside #skillE{width:48px;height:48px}body.pl #lside #hupB{width:42px;height:42px}
-  body.pl .dock{gap:4px;grid-template-columns:1fr 1fr 1fr}
-  body.pl .tb{flex-direction:column;justify-content:center;gap:0;padding:3px 2px;text-align:center}
-  body.pl .tb img{width:34px;height:34px}
-  body.pl .tb small{font-size:10.5px;line-height:1.1}
-  body.pl .tb .tnm{font-size:10.5px}
-  body.pl .tb .kn{display:none}
-  body.pl .dock .tip{display:none}
-  body.pl .next{padding:5px;font-size:12px}
-  body.pl #flt>button{padding:4px 3px!important;font-size:11px!important;line-height:1.2;min-height:0}
-  body.pl .msgbar{left:118px;right:204px;top:42px}
-  body.pl #hshop{right:204px;bottom:8px}
-  #rot{display:none;position:fixed;inset:0;z-index:50;background:#0b110bf2;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:18px;text-align:center;padding:24px}
-  #rot .ph{width:46px;height:78px;border:4px solid #ffd166;border-radius:10px;animation:rotph 1.6s ease-in-out infinite}
-  @keyframes rotph{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 </style>
 </head>
 <body>
-<div id="rot"><div class="ph"></div><div>Xoay ngang điện thoại để chơi</div></div>
 <div id="app">
   <div class="hud">
     <div class="st" id="gold"><span class="ic">🪙</span><i>0</i></div>
@@ -826,7 +796,7 @@ function reset(){
   if(mp&&mp.mode==='2v2'&&!mp.pve)genMap2();
   else if(mp&&mp.pve&&mp.cap===4)genMap4();
   else{LAND=false;if(SIDES||C!==12||R!==18){SIDES=null;setDims(12,18)}SP={x:5,y:0};EX={x:5,y:17};genMap();
-    if(!mp||mp.mode==='coop'){const t=terr;setDims(18,12);terr=Array.from({length:R},(_,y)=>Array.from({length:C},(_,x)=>t[x][y]));SP={x:0,y:1};EX={x:17,y:10};LAND=true;
+    if(mp?mp.mode==='coop'&&mp.land:document.body.classList.contains('pc')){const t=terr;setDims(18,12);terr=Array.from({length:R},(_,y)=>Array.from({length:C},(_,x)=>t[x][y]));SP={x:0,y:1};EX={x:17,y:10};LAND=true;
       // gate in the top-left corner, castle in the bottom-right: monsters cross the whole map diagonally
       const clr=(cx,cy,r)=>{for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if(terr[y]&&terr[y][x]!=null)terr[y][x]=GRASS};
       clr(SP.x,SP.y,2);clr(EX.x,EX.y,2);buildGrid();
@@ -2256,7 +2226,7 @@ async function createRoom(mode){
   });
 }
 function mpStartMatch(){let lv=mp.nextLv||(mp.mode==='coop'||mp.pve?COOP_LEVEL:VS_LEVEL);
-  endless=!!(mp.pve&&mp.endless);mapSeed=endless?1000+Math.floor(Math.random()*900000):null;if(endless)lv=1;if(mp.mode==='2v2'){mp.started=true;room4Announce()}mp.land=mp.mode==='coop';mpSend({t:'start',mode:mp.mode,level:lv,names:mp.names,heroK:mp.heroK,endless,seed:mapSeed,land:mp.land});mpBegin(lv)}
+  endless=!!(mp.pve&&mp.endless);mapSeed=endless?1000+Math.floor(Math.random()*900000):null;if(endless)lv=1;if(mp.mode==='2v2'){mp.started=true;room4Announce()}mp.land=mp.mode==='coop'&&document.body.classList.contains('pc');mpSend({t:'start',mode:mp.mode,level:lv,names:mp.names,heroK:mp.heroK,endless,seed:mapSeed,land:mp.land});mpBegin(lv)}
 function joinAsGuest(c,conn,mode,k,hostName){
   mp={mode,role:'guest',client:c,own:true,conn,opp:{},stT:0,k,oppName:hostName};mpWire();roomInfo=null;showRoom({mode,role:'guest',k:k||'?',full:true});
 }
@@ -2510,7 +2480,7 @@ const sideN=sd=>mp&&mp.names?[sd,sd+2].filter(i=>mp.names[i]).length:1;
 function sideMul(sd){return (sideN(sd)>=2?1.1:1)*HERO_HP}
 const SIDE_MORE=1.6;
 const PVP_GOLD=99;
-const APP_VER='mctt-v158'; // build id (filled in at deploy time)
+const APP_VER='mctt-v159'; // build id (filled in at deploy time)
 // online protocol version: bump ONLY when the messages between players change, so small updates can still play together
 const NET_VER=5;
 // team play: each extra player adds 45% monster HP and 45% more monsters per wave
@@ -2941,7 +2911,6 @@ addEventListener('resize',()=>{try{pcLayout()}catch(e){}fit();placePop()});
 if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 function loop(ts){
   const dt=Math.min(.05,(ts-last)/1000||0);last=ts;now=ts/1000;frameN++;
-  if(frameN%20===0){const r=TOUCH&&started&&innerHeight>innerWidth?'flex':'none';if($('rot').style.display!==r)$('rot').style.display=r}
   if(coopGuest())guestStep(dt);
   else if(started&&!paused){update(dt);if(SPD>1&&!mp&&!state.over)update(dt)}
   if(mp)mpTick(dt);
@@ -3124,25 +3093,21 @@ const TOUCH=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){ret
 document.querySelector('.wrap').appendChild($('ctrl')); // on the map for touch, beside it on a computer
 // computer with a big window: move the wave strip, tower list and hero buttons into a side panel on the right
 const SIDE=document.createElement('aside');SIDE.id='side';const PCH=[];
-let LSIDE=null,PCMODE='';
 function pcLayout(){
-  const pl=TOUCH&&innerWidth>innerHeight&&innerWidth>=560,mode=pl?'pl':!TOUCH&&innerWidth>=900&&innerHeight>=520?'pc':'';
-  try{$('rot').style.display=TOUCH&&started&&innerHeight>innerWidth?'flex':'none'}catch(e){}
-  if(mode===PCMODE)return;PCMODE=mode;
+  const on=!TOUCH&&innerWidth>=900&&innerHeight>=520;
+  if(on===document.body.classList.contains('pc'))return;
   const els=[document.querySelector('.nextw'),$('sendbar'),$('dock'),$('ctrl')];
   if(!PCH.length)els.forEach(e=>PCH.push([e,e.parentNode,e.nextSibling]));
-  for(let i=PCH.length-1;i>=0;i--){const [e,p,n]=PCH[i];p.insertBefore(e,n)}
-  SIDE.remove();if(LSIDE)LSIDE.remove();
-  document.body.classList.toggle('pc',!!mode);document.body.classList.toggle('pl',mode==='pl');
-  if(mode){
+  document.body.classList.toggle('pc',on);
+  if(on){
     const hd=t=>{const d=document.createElement('div');d.className='sh';d.textContent=t;return d};
-    SIDE.innerHTML='';SIDE.append(hd('Đợt quái'),els[0],els[1],hd('Xây tháp'),els[2]);
-    if(mode==='pl'){if(!LSIDE){LSIDE=document.createElement('div');LSIDE.id='lside'}LSIDE.innerHTML='';LSIDE.append(els[3]);$('app').insertBefore(LSIDE,document.querySelector('.stage'))}
-    else{const hh=hd('Nhân vật');hh.classList.add('hc');SIDE.append(hh,els[3])}
+    SIDE.innerHTML='';SIDE.append(hd('Đợt quái'),els[0],els[1],hd('Xây tháp'),els[2]);const hh=hd('Nhân vật');hh.classList.add('hc');SIDE.append(hh,els[3]);
     $('app').insertBefore(SIDE,document.querySelector('.stage').nextSibling);
     try{pcTip()}catch(e){}
+  }else{
+    for(let i=PCH.length-1;i>=0;i--){const [e,p,n]=PCH[i];p.insertBefore(e,n)}
+    SIDE.remove();
   }
-  try{fit()}catch(e){}
 }
 pcLayout();addEventListener('resize',pcLayout);
 // picking a tower fades the hero buttons for a moment so the cells under them can be built on
