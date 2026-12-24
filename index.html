@@ -274,7 +274,8 @@
   body.pc .hud{grid-column:1/-1;grid-row:1;width:auto;max-width:none;margin:0;padding:12px 0 10px}
   body.pc .hud .st{height:48px}
   body.pc #wave{cursor:default}body.pc #wave .dd{display:none}
-  body.pc .msgbar{position:absolute;left:16px;right:372px;top:72px;z-index:4;width:auto;max-width:none}
+  body.pc #side .msgbar{position:static;height:auto;margin-top:auto;padding:0;width:auto;max-width:none}
+  body.pc #side #msg{white-space:normal;text-align:center;border-radius:12px}
   body.pc .stage{grid-column:1;grid-row:2;padding:4px 0 0}
   body.pc #side{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 8px 24px #0006}
   #side .sh{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:2px 2px -4px}
@@ -471,6 +472,7 @@ let SP={x:Math.floor((C-1)/2),y:0},EX={x:Math.floor((C-1)/2),y:R-1};
 // 2vs2: SIDES holds one spawn/exit per team; the map is two mirrored halves split by a rock column at DIVX
 let SIDES=null;const DIVX=12;
 const sideOf=x=>SIDES&&x>=DIVX?1:0;
+const SIDEWAYS=false; // the sideways map is switched off: every device plays the upright map
 let SPAWNS=null,LAND=false; // LAND: solo on a computer, the usual map turned on its side (gate left, castle right)
  // 4-player team map: one gate per corner, castle in the middle
 const gates=()=>SIDES||(SPAWNS?SPAWNS.map(g=>({sp:g.sp,ex:EX,dir:g.dir,res:g.res,walls:g.walls,open:1})):[{sp:SP,ex:EX,dir:LAND?{x:1,y:0}:{x:0,y:1}}]);
@@ -796,7 +798,7 @@ function reset(){
   if(mp&&mp.mode==='2v2'&&!mp.pve)genMap2();
   else if(mp&&mp.pve&&mp.cap===4)genMap4();
   else{LAND=false;if(SIDES||C!==12||R!==18){SIDES=null;setDims(12,18)}SP={x:5,y:0};EX={x:5,y:17};genMap();
-    if(mp?mp.mode==='coop'&&mp.land:document.body.classList.contains('pc')){const t=terr;setDims(18,12);terr=Array.from({length:R},(_,y)=>Array.from({length:C},(_,x)=>t[x][y]));SP={x:0,y:1};EX={x:17,y:10};LAND=true;
+    if(SIDEWAYS&&(mp?mp.mode==='coop'&&mp.land:document.body.classList.contains('pc'))){const t=terr;setDims(18,12);terr=Array.from({length:R},(_,y)=>Array.from({length:C},(_,x)=>t[x][y]));SP={x:0,y:1};EX={x:17,y:10};LAND=true;
       // gate in the top-left corner, castle in the bottom-right: monsters cross the whole map diagonally
       const clr=(cx,cy,r)=>{for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if(terr[y]&&terr[y][x]!=null)terr[y][x]=GRASS};
       clr(SP.x,SP.y,2);clr(EX.x,EX.y,2);buildGrid();
@@ -2226,7 +2228,7 @@ async function createRoom(mode){
   });
 }
 function mpStartMatch(){let lv=mp.nextLv||(mp.mode==='coop'||mp.pve?COOP_LEVEL:VS_LEVEL);
-  endless=!!(mp.pve&&mp.endless);mapSeed=endless?1000+Math.floor(Math.random()*900000):null;if(endless)lv=1;if(mp.mode==='2v2'){mp.started=true;room4Announce()}mp.land=mp.mode==='coop'&&document.body.classList.contains('pc');mpSend({t:'start',mode:mp.mode,level:lv,names:mp.names,heroK:mp.heroK,endless,seed:mapSeed,land:mp.land});mpBegin(lv)}
+  endless=!!(mp.pve&&mp.endless);mapSeed=endless?1000+Math.floor(Math.random()*900000):null;if(endless)lv=1;if(mp.mode==='2v2'){mp.started=true;room4Announce()}mp.land=SIDEWAYS&&mp.mode==='coop'&&document.body.classList.contains('pc');mpSend({t:'start',mode:mp.mode,level:lv,names:mp.names,heroK:mp.heroK,endless,seed:mapSeed,land:mp.land});mpBegin(lv)}
 function joinAsGuest(c,conn,mode,k,hostName){
   mp={mode,role:'guest',client:c,own:true,conn,opp:{},stT:0,k,oppName:hostName};mpWire();roomInfo=null;showRoom({mode,role:'guest',k:k||'?',full:true});
 }
@@ -2480,7 +2482,7 @@ const sideN=sd=>mp&&mp.names?[sd,sd+2].filter(i=>mp.names[i]).length:1;
 function sideMul(sd){return (sideN(sd)>=2?1.1:1)*HERO_HP}
 const SIDE_MORE=1.6;
 const PVP_GOLD=99;
-const APP_VER='mctt-v159'; // build id (filled in at deploy time)
+const APP_VER='mctt-v160'; // build id (filled in at deploy time)
 // online protocol version: bump ONLY when the messages between players change, so small updates can still play together
 const NET_VER=5;
 // team play: each extra player adds 45% monster HP and 45% more monsters per wave
@@ -3096,12 +3098,12 @@ const SIDE=document.createElement('aside');SIDE.id='side';const PCH=[];
 function pcLayout(){
   const on=!TOUCH&&innerWidth>=900&&innerHeight>=520;
   if(on===document.body.classList.contains('pc'))return;
-  const els=[document.querySelector('.nextw'),$('sendbar'),$('dock'),$('ctrl')];
+  const els=[document.querySelector('.nextw'),$('sendbar'),$('dock'),$('ctrl'),document.querySelector('.msgbar')];
   if(!PCH.length)els.forEach(e=>PCH.push([e,e.parentNode,e.nextSibling]));
   document.body.classList.toggle('pc',on);
   if(on){
     const hd=t=>{const d=document.createElement('div');d.className='sh';d.textContent=t;return d};
-    SIDE.innerHTML='';SIDE.append(hd('Đợt quái'),els[0],els[1],hd('Xây tháp'),els[2]);const hh=hd('Nhân vật');hh.classList.add('hc');SIDE.append(hh,els[3]);
+    SIDE.innerHTML='';SIDE.append(hd('Đợt quái'),els[0],els[1],hd('Xây tháp'),els[2]);const hh=hd('Nhân vật');hh.classList.add('hc');SIDE.append(hh,els[3],els[4]);
     $('app').insertBefore(SIDE,document.querySelector('.stage').nextSibling);
     try{pcTip()}catch(e){}
   }else{
